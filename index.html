@@ -49,7 +49,7 @@ textarea{width:100%;min-height:76px;background:var(--in);color:var(--tx);border:
 .c2{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:1px 6px;margin-right:6px;font-weight:600;font-size:12px;background:var(--in)}.c2.bad{color:var(--bad)}.c2.wa{color:var(--wa)}
 .kh{display:flex;justify-content:space-between;align-items:center;background:#1f2937;color:#fff;border-radius:10px 10px 0 0;padding:10px 14px}.kh b{font-size:17px;letter-spacing:.08em}.kh span{opacity:.85;font-size:13px}
 .kw{overflow-x:auto;border:1px solid var(--bd);border-radius:0 0 10px 10px;background:var(--card)}
-.kt{border-collapse:separate;border-spacing:0;min-width:1180px;width:100%;font-size:12.5px}
+.kt{border-collapse:separate;border-spacing:0;min-width:760px;width:100%;font-size:12.5px}
 .kt th,.kt td{padding:6px 8px;border-bottom:1px solid var(--bd);border-right:1px solid var(--bd);text-align:center;white-space:nowrap}
 .kt thead th{background:var(--in);font-weight:600}.kt th.m{border-top:3px solid var(--ac)}.kt th.a{border-top:3px solid var(--ok)}
 .kt tr.gh th{background:#374151;color:#fff;font-size:11px;letter-spacing:.08em;border-top:0}
@@ -166,36 +166,36 @@ function checkAlerts(){const bn=$('bn');if(bn)bn.textContent='🔔 Alerts: '+(al
   el.innerHTML=`<div class="alr ${A.some(a=>a.sev==='bad')?'bad':''}"><div class="ah" data-alt="1"><b>⚠ ${A.length} alert${A.length>1?'s':''}</b><span class="sub">${Object.keys(n).map(k=>TL[k]+' '+n[k]).join(' · ')}</span><span>${alOpen?'▴':'▾'}</span></div>${alOpen?A.map(a=>`<div class="ai" data-go="${a.l}"><span class="c2 ${a.sev}">${a.l}</span>${esc(a.msg)}</div>`).join(''):''}</div>`}
  const nw=A.filter(a=>!seen.has(a.id));A.forEach(a=>seen.add(a.id));if(alReady&&nw.length)notify(nw)}
 const canK=u=>manager||(kaboEdit&&(allU||myU.includes(u)));
-const kget=l=>Object.assign({model:'',smv:0,ops:0,target:0,jo:'',deliv:'',wip:0,daily:null,forecast:0,defect:'',base:0},kdata[l]||{});
-function kcalc(x){const d=num(x.daily);return{daily:d,tot:num(x.base)+d,eff:num(x.target)?d/num(x.target)*100:null,ach:num(x.forecast)?d/num(x.forecast)*100:null}}
-function ksum(ids){const t={ops:0,tot:0,daily:0,fc:0,df:0,em:0,tm:0};ids.forEach(l=>{const x=kget(l),c=kcalc(x);t.ops+=num(x.ops);t.tot+=c.tot;t.daily+=c.daily;t.fc+=num(x.forecast);if(num(x.forecast)>0)t.df+=c.daily;t.em+=c.daily*num(x.smv);t.tm+=num(x.target)*num(x.smv)});t.eff=t.tm?t.em/t.tm*100:null;t.ach=t.fc?t.df/t.fc*100:null;return t}
+const kget=l=>Object.assign({model:'',jo:'',deliv:'',wip:0,daily:null,base:0},kdata[l]||{});
+function kcalc(l,x){const d=num(x.daily),m=get(l),av=num(m.workers)*TOT,fc=num(m.forecast),sm=num(m.smv);return{daily:d,tot:num(x.base)+d,smv:sm,av,fc,eff:av&&sm?d*sm/av*100:null,ach:fc?d/fc*100:null}}
+function ksum(ids){const t={tot:0,daily:0,fc:0,df:0,em:0,av:0};ids.forEach(l=>{const c=kcalc(l,kget(l));t.tot+=c.tot;t.daily+=c.daily;t.fc+=c.fc;if(c.fc>0)t.df+=c.daily;if(c.smv){t.em+=c.daily*c.smv;t.av+=c.av}});t.eff=t.av?t.em/t.av*100:null;t.ach=t.fc?t.df/t.fc*100:null;return t}
 const pv=v=>v===null?'—':v.toFixed(1)+'%',achCls=a=>a>=100?'ok':a>=85?'wa':'bad';
 const rolling={};
 async function rollover(u){const key=u+curDate;if(rolling[key])return;rolling[key]=1;try{
  for(let i=1;i<=14;i++){const dd=new Date(today+'T12:00:00Z');dd.setUTCDate(dd.getUTCDate()-i);const ds=dd.toISOString().slice(0,10),sn=await getDoc(doc(db,'kabo',ds+'_'+u));
-  if(sn.exists()){const pl=sn.data().L||{},L={};for(const l in pl){const x=pl[l];L[l]={model:x.model||'',smv:x.smv||0,ops:x.ops||0,target:x.target||0,jo:x.jo||'',deliv:x.deliv||'',wip:x.wip||0,forecast:x.forecast||0,base:num(x.base)+num(x.daily),daily:null,defect:''}}
+  if(sn.exists()){const pl=sn.data().L||{},L={};for(const l in pl){const x=pl[l];L[l]={model:x.model||'',jo:x.jo||'',deliv:x.deliv||'',wip:x.wip||0,base:num(x.base)+num(x.daily),daily:null}}
    await setDoc(doc(db,'kabo',curDate+'_'+u),{L});return}}}catch(e){console.log(e)}}
 async function kSave(l,k,val){const x=kget(l);
- if(['smv','ops','target','wip','forecast'].includes(k))x[k]=+val||0;else if(k==='daily')x[k]=val===''?null:+val;else{if(k==='jo'&&val!==x.jo)x.base=0;x[k]=val}
+ if(k==='wip')x[k]=+val||0;else if(k==='daily')x[k]=val===''?null:+val;else{if(k==='jo'&&val!==x.jo)x.base=0;x[k]=val}
  kdata[l]=x;try{await setDoc(doc(db,'kabo',curDate+'_'+unitOf(l)),{L:{[l]:x}},{merge:true})}catch(e){fail(e)}}
 function kaboHTML(U){
- const ids=U.flatMap(u=>UNITS[u]),colh=[['Line',''],['Model','m'],['SMV','m'],['Operators','m'],['Target 100%','m'],['Job Order','m'],['Delivery Date','m'],['WIP','m'],['Total Production','a'],['Daily Production','m'],['Forecast','m'],['EFF %','a'],['Achievement %','a'],['Major Defect','m']];
- const head=`<thead><tr class="gh"><th colspan="4">LINE INFO</th><th colspan="4">PLAN</th><th colspan="3">PRODUCTION</th><th colspan="2">PERFORMANCE</th><th>QUALITY</th></tr><tr>${colh.map(([n,t])=>`<th class="${t}">${n}${t==='m'?'<span class="kb">✎ typed</span>':t==='a'?'<span class="kb">ƒ automatic</span>':''}</th>`).join('')}</tr></thead>`;
- const row=l=>{const x=kget(l),c=kcalc(x),e=edit&&canK(unitOf(l));
+ const ids=U.flatMap(u=>UNITS[u]),colh=[['Line',''],['Model','m'],['Job Order','m'],['Delivery Date','m'],['WIP','m'],['Total Production','a'],['Daily Production','m'],['EFF %','a'],['Achievement %','a']];
+ const head=`<thead><tr class="gh"><th colspan="2">LINE INFO</th><th colspan="3">PLAN</th><th colspan="2">PRODUCTION</th><th colspan="2">PERFORMANCE</th></tr><tr>${colh.map(([n,t])=>`<th class="${t}">${n}${t==='m'?'<span class="kb">✎ typed</span>':t==='a'?'<span class="kb">ƒ automatic</span>':''}</th>`).join('')}</tr></thead>`;
+ const row=l=>{const x=kget(l),c=kcalc(l,x),e=edit&&canK(unitOf(l));
   const sh=v=>v===null||v===undefined||v===''||v===0?'—':esc(v);
-  const t=(k,type,w)=>e?`<input ${w?'class="w" ':''}data-kl="${l}" data-kk="${k}" type="${type}" value="${esc(x[k]??'')}"${k==='target'&&num(x.ops)&&num(x.smv)?` placeholder="${Math.round(num(x.ops)*450/num(x.smv))}"`:''}>`:(k==='daily'?(x.daily===null?'—':x.daily):sh(x[k]));
+  const t=(k,type,w)=>e?`<input ${w?'class="w" ':''}data-kl="${l}" data-kk="${k}" type="${type}" value="${esc(x[k]??'')}">`:(k==='daily'?(x.daily===null?'—':x.daily):sh(x[k]));
   const dl=x.deliv?Math.round((new Date(x.deliv+'T00:00:00')-new Date(today+'T00:00:00'))/864e5):null,dc=dl===null?'':dl<0?'bad':dl<=3?'wa':'';
   const dv=e?t('deliv','date'):(x.deliv?x.deliv.split('-').reverse().join('/'):'—');
-  return`<tr><td>${l}</td><td>${t('model','text',1)}</td><td>${t('smv','number')}</td><td>${t('ops','number')}</td><td>${t('target','number')}</td><td>${t('jo','text')}</td><td class="${dc}">${dv}</td><td>${t('wip','number')}</td><td class="au"><b>${c.tot||'—'}</b></td><td>${t('daily','number')}</td><td>${t('forecast','number')}</td><td class="au ${c.eff===null?'':effCls(c.eff)}"><b>${pv(c.eff)}</b></td><td class="au ${c.ach===null?'':achCls(c.ach)}"><b>${pv(c.ach)}</b></td><td>${t('defect','text',1)}</td></tr>`};
- const tot=(lab,L)=>{const s=ksum(L);return`<tr class="sub"><td>${lab}</td><td colspan="2"></td><td>${s.ops||'—'}</td><td colspan="4"></td><td>${s.tot||'—'}</td><td>${s.daily||'—'}</td><td>${s.fc||'—'}</td><td class="${s.eff===null?'':effCls(s.eff)}">${pv(s.eff)}</td><td class="${s.ach===null?'':achCls(s.ach)}">${pv(s.ach)}</td><td></td></tr>`};
- const body=U.map(u=>`<tr class="us"><td colspan="14">Unit ${u} · ${UNITS[u][0]} – ${UNITS[u][UNITS[u].length-1]}</td></tr>${UNITS[u].map(row).join('')}${tot('Unit '+u+' total',UNITS[u])}`).join('')+(U.length>1?tot('FACTORY TOTAL',ids):'');
+  return`<tr><td>${l}</td><td>${t('model','text',1)}</td><td>${t('jo','text')}</td><td class="${dc}">${dv}</td><td>${t('wip','number')}</td><td class="au"><b>${c.tot||'—'}</b></td><td>${t('daily','number')}</td><td class="au ${c.eff===null?'':effCls(c.eff)}"><b>${pv(c.eff)}</b></td><td class="au ${c.ach===null?'':achCls(c.ach)}"><b>${pv(c.ach)}</b></td></tr>`};
+ const tot=(lab,L)=>{const s=ksum(L);return`<tr class="sub"><td>${lab}</td><td colspan="4"></td><td>${s.tot||'—'}</td><td>${s.daily||'—'}</td><td class="${s.eff===null?'':effCls(s.eff)}">${pv(s.eff)}</td><td class="${s.ach===null?'':achCls(s.ach)}">${pv(s.ach)}</td></tr>`};
+ const body=U.map(u=>`<tr class="us"><td colspan="9">Unit ${u} · ${UNITS[u][0]} – ${UNITS[u][UNITS[u].length-1]}</td></tr>${UNITS[u].map(row).join('')}${tot('Unit '+u+' total',UNITS[u])}`).join('')+(U.length>1?tot('FACTORY TOTAL',ids):'');
  const can=U.some(canK);
  return`<div class="kh"><b>KABO LINES</b><span>${curDate}</span></div><div class="kw"><table class="kt">${head}<tbody>${body}</tbody></table></div>
  <div class="kl"><b>${can?(edit?'Edit mode is ON – you can type in the ✎ columns.':'You can edit this sheet: turn Edit mode ON.'):'View only – editing is allowed for the manager and the people the manager authorizes.'}</b><br>
  ✎ typed = entered by hand · ƒ automatic = calculated, never typed.<br>
  <b>Total Production</b> = carried-over total of the same Job Order + Daily Production.<br>
- <b>EFF %</b> = Daily Production ÷ Target 100% × 100. <b>Achievement %</b> = Daily Production ÷ Forecast × 100.<br>
- Unit and factory EFF are weighted by SMV. Colors: green = good, amber = watch, red = low. Delivery date turns amber within 3 days and red when overdue. Model, SMV, operators, target, job order, delivery, WIP and forecast carry over to the next day; daily production and major defect start empty.</div>`}
+ <b>EFF %</b> = Daily Production × SMV ÷ (Operators × 450) × 100. <b>Achievement %</b> = Daily Production ÷ Forecast × 100.<br>
+ SMV, operators and forecast are taken automatically from each line's own card in its unit tab. Unit and factory EFF are weighted by SMV. Colors: green = good, amber = watch, red = low. Delivery date turns amber within 3 days and red when overdue. Model, job order, delivery date and WIP carry over to the next day; daily production starts empty.</div>`}
 function render(){
  if(document.activeElement&&document.activeElement.tagName.match(/INPUT|SELECT|TEXTAREA/)&&!document.activeElement.closest('#auth')){pending=true;return}pending=false;
  const U=vis(),tl=(U.length>1?[['X','Executive'],['F','Factory']]:[]).concat([['K','Kabo Lines']]).concat(U.map(u=>[u,'Unit '+u]));
